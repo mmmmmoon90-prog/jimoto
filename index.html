@@ -45,6 +45,15 @@ main{padding:16px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-ar
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:700;font-size:15px;padding:11px 10px;border-radius:11px;background:var(--yellow);color:var(--navy)}
 .btn:active{transform:scale(.98)}
 .copy{flex:none;font:inherit;font-size:14px;font-weight:600;padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer}
+.extra{margin-top:10px;background:var(--navy);color:var(--cream);border-radius:16px;padding:14px}
+.extra h3{font-size:14px;font-weight:800;color:var(--yellow);letter-spacing:-0.01em}
+.extra .guide{display:block;margin-top:10px;background:var(--cream);color:var(--navy);border-radius:12px;padding:12px 14px;text-decoration:none}
+.extra .guide b{display:block;font-size:16px;font-weight:800}
+.extra .guide span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.extra .guide em{display:inline-block;margin-top:8px;font-style:normal;font-weight:800;font-size:14px;background:var(--yellow);border-radius:999px;padding:5px 12px}
+.links{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.links a{flex:1 1 30%;min-width:0;text-align:center;text-decoration:none;font-size:13.5px;font-weight:700;color:var(--cream);border:1.5px solid rgba(245,239,227,.35);border-radius:10px;padding:9px 6px}
+.disclose{font-size:12px;color:var(--sub);margin-top:14px}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 footer{padding:0 max(18px,env(safe-area-inset-right)) 36px max(18px,env(safe-area-inset-left));font-size:12.5px;color:var(--sub)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:var(--cream);font-size:14px;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -100,6 +109,19 @@ const POSTS = [
   {rank:"5",name:"스케상 우동 하카타 지요점",jp:"資さんうどん 博多千代店",menu:"우동",area:"기온역 도보 6분",addr:"福岡市博多区千代2-1-24",hours:"24시간",kr:"스케상우동 하카타치요점",q:"資さんうどん 博多千代店"}
  ]}
 ];
+// 도시별 돈 되는 칸. URL이 비어 있으면 그 버튼은 안 보여요.
+// guide: 유료 전체 지도(Gumroad 등) / stay: 숙소 제휴 링크 / pass: 교통패스 / esim: eSIM
+const EXTRA = {
+ "후쿠오카": {guide:{url:"", title:"후쿠오카 현지인 맛집 27곳 전체판", sub:"라멘 15 · 우동 5 · 덴푸라·정식 4 · 교자·빵 3 / 구글맵 버튼 PDF", price:"3,900원"}, stay:"", pass:"", esim:""},
+ "오사카": {stay:"", pass:"", esim:""},
+ "나고야": {stay:"", pass:"", esim:""},
+ "삿포로": {stay:"", pass:"", esim:""},
+ "교토": {stay:"", pass:"", esim:""},
+ "오키나와": {stay:"", pass:"", esim:""}
+};
+const AFF_ON = Object.values(EXTRA).some(x=>x.stay||x.pass||x.esim);
+function extraBlock(c){const x=EXTRA[c];if(!x)return '';const g=x.guide&&x.guide.url;const l=[x.stay&&`<a href="${x.stay}" target="_blank" rel="noopener sponsored">🏨 ${c} 숙소</a>`,x.pass&&`<a href="${x.pass}" target="_blank" rel="noopener sponsored">🎫 교통패스</a>`,x.esim&&`<a href="${x.esim}" target="_blank" rel="noopener sponsored">📶 일본 eSIM</a>`].filter(Boolean);if(!g&&!l.length)return '';
+ return `<div class="extra"><h3>${c} 여행 준비</h3>${g?`<a class="guide" href="${x.guide.url}" target="_blank" rel="noopener"><b>${esc(x.guide.title)}</b><span>${esc(x.guide.sub)}</span><em>${esc(x.guide.price)} · 받기</em></a>`:''}${l.length?`<div class="links">${l.join('')}</div>`:''}</div>`}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cities=["전체",...[...new Set(POSTS.flatMap(p=>p.city.split('·')))]];
@@ -109,6 +131,7 @@ cities.forEach(c=>{const b=document.createElement('button');b.className='chip';b
 function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 function render(){
   const q=$('#q').value.trim().toLowerCase();
+  const seen=new Set();
   const html=POSTS.map(p=>{
     if(city!=="전체"&&!p.city.split('·').includes(city))return '';
     const shops=p.shops.filter(s=>!q||[s.name,s.jp,s.menu,s.area,p.city,p.title].join(' ').toLowerCase().includes(q));
@@ -116,9 +139,10 @@ function render(){
     return `<section class="post"><div class="post-head"><span class="post-date">${p.date}</span><h2 class="post-title">${esc(p.title)}</h2></div>`+
     shops.map(s=>`<article class="shop"><div class="shop-top"><span class="rank">${esc(s.rank)}</span><div><div class="shop-name">${esc(s.name)}</div><div class="shop-jp">${esc(s.jp)}</div></div></div>
     <div class="meta"><div><b>🍜</b><span>${esc(s.menu)}</span></div><div><b>🚉</b><span>${esc(s.area)}</span></div>${s.hours?`<div><b>🕒</b><span>${esc(s.hours)}</span></div>`:`<div><b>🕒</b><span>영업시간은 가기 전 확인</span></div>`}<div><b>🔎</b><span>직접 검색할 땐 「${esc(s.kr)}」</span></div></div>
-    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div></article>`).join('')+`</section>`;
+    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div></article>`).join('')+p.city.split('·').filter(c=>!seen.has(c)&&seen.add(c)).map(extraBlock).join('')+`</section>`;
   }).join('');
   $('#list').innerHTML=html||'<p class="empty">찾는 가게가 없어요</p>';
+  if(AFF_ON)$('#list').insertAdjacentHTML('beforeend','<p class="disclose">숙소·교통패스·eSIM 버튼은 제휴 링크예요. 이 링크로 예약하면 지모토가 수수료를 받을 수 있지만, 가격은 똑같아요.</p>');
 }
 $('#q').addEventListener('input',render);
 document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.dataset.t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
