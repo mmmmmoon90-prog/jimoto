@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>지모토 가게 찾기</title>
+<meta name="description" content="지모토 게시물에 나온 일본 현지인 맛집을 구글맵으로 바로 여는 페이지">
+<meta property="og:title" content="지모토 가게 찾기">
+<meta property="og:description" content="게시물에 나온 가게를 누르면 구글맵이 바로 열려요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--navy:#1F2A44;--cream:#F5EFE3;--paper:#FFFDF8;--ink:#1d1d1f;--sub:#6b6457;--line:#e4dccb;--yellow:#FFD43B;--red:#C8412E}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--cream);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-0.02em;line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--navy);color:var(--cream);padding:calc(28px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 22px max(18px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto}
+header h1{font-family:Hahmlet,serif;font-weight:900;font-size:30px;letter-spacing:-0.05em;line-height:1.15}
+header h1 span{color:var(--yellow)}
+header p{margin-top:8px;font-size:14.5px;opacity:.85}
+.tools{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line);padding:12px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
+.search{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+.search:focus{outline:none;border-color:var(--navy)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:14px;font-weight:600;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+main{padding:16px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
+.post{margin-top:22px}
+.post-head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.post-date{font-size:13px;font-weight:700;color:var(--red);flex:none}
+.post-title{font-family:Hahmlet,serif;font-weight:900;font-size:19px;letter-spacing:-0.05em;line-height:1.3}
+.shop{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin-top:8px}
+.shop-top{display:flex;gap:10px;align-items:flex-start}
+.rank{flex:none;min-width:26px;height:26px;border-radius:8px;background:var(--navy);color:var(--yellow);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.shop-name{font-weight:800;font-size:17px;line-height:1.3}
+.shop-jp{font-size:13.5px;color:var(--sub);margin-top:1px}
+.meta{margin-top:8px;font-size:14px;color:#3a362f;display:grid;gap:3px}
+.meta div{display:flex;gap:6px}
+.meta b{flex:none;width:18px;text-align:center;font-weight:400}
+.actions{display:flex;gap:8px;margin-top:11px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:700;font-size:15px;padding:11px 10px;border-radius:11px;background:var(--yellow);color:var(--navy)}
+.btn:active{transform:scale(.98)}
+.copy{flex:none;font:inherit;font-size:14px;font-weight:600;padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+footer{padding:0 max(18px,env(safe-area-inset-right)) 36px max(18px,env(safe-area-inset-left));font-size:12.5px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:var(--cream);font-size:14px;padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>지모토<br><span>가게 찾기</span></h1>
+  <p>게시물에 나온 가게를 누르면 구글맵이 바로 열려요.<br>저장해 두고 여행 가서 꺼내 보세요.</p>
+</div></header>
+<div class="tools"><div class="wrap">
+  <input class="search" id="q" type="search" placeholder="가게·메뉴·도시 검색 (예: 라멘, 오사카)" autocomplete="off">
+  <div class="chips" id="chips"></div>
+</div></div>
+<main><div class="wrap" id="list"></div></main>
+<footer><div class="wrap">추천 수는 일본 현지 유튜브 영상 댓글 기준이에요. 영업시간은 바뀔 수 있으니 가기 전에 구글맵에서 한 번 더 확인하세요.</div></footer>
+<div class="toast" id="toast"></div>
+<script>
+// q: 구글맵에 넘길 검색어(일본어 이름+주소). kr: 한국어로 직접 검색할 때 쓰는 이름(2026-12-03 구글맵에서 확인)
+const POSTS = [
+ {date:"12.06", city:"교토·오키나와", title:"교토 vs 오키나와 동네 식당 대결", shops:[
+  {rank:"교토 1",name:"멘멘",jp:"めんめん 五条店",menu:"카레 우동",area:"교토 야마시나구",addr:"京都市山科区北花山大林町50",hours:"11:00~14:00 · 17:30~23:30 / 휴무일은 가기 전 확인",kr:"menmen gojo yamashina",q:"めんめん 京都市山科区北花山大林町50"},
+  {rank:"교토 2",name:"시노다야",jp:"篠田屋",menu:"사라모리 · 중화소바",area:"교토 산조 (게이한 산조역 도보 1분)",addr:"京都市東山区大橋町111",kr:"시노다야 교토",q:"篠田屋 京都市東山区大橋町111"},
+  {rank:"오키나와 1",name:"아카톰보",jp:"Aka Tonbo",menu:"타코스 · 타코라이스",area:"나하 마쓰오",addr:"那覇市松尾2-21-16",hours:"11:00~19:00 / 월·화 휴무",kr:"아카톤보 나하 (첫 결과 타코스집)",q:"Aka Tonbo 那覇市松尾2-21-16"},
+  {rank:"오키나와 2",name:"쿠코 쇼쿠도",jp:"空港食堂",menu:"오키나와 소바",area:"나하공항 국내선 터미널 1층",addr:"那覇市鏡水150 那覇空港",hours:"9:00~20:00",kr:"공항식당 나하공항",q:"空港食堂 那覇空港"}
+ ]},
+ {date:"12.05", city:"나고야", title:"나고야 현지인 맛집 10", shops:[
+  {rank:"01",name:"미센 이마이케 본점",jp:"味仙 今池本店",menu:"타이완 라멘",area:"지쿠사구 이마이케",kr:"미센 이마이케 본점",q:"味仙 今池本店"},
+  {rank:"02",name:"후라이보",jp:"風来坊",menu:"테바사키(닭날개)",area:"나고야 곳곳에 지점",kr:"후라이보 (가까운 지점)",q:"風来坊 名古屋"},
+  {rank:"03",name:"스가키야",jp:"スガキヤ",menu:"라멘",area:"나고야 곳곳에 지점",kr:"스가키야 (가까운 지점)",q:"スガキヤ 名古屋"},
+  {rank:"04",name:"야마모토야 오쿠테점",jp:"山本屋 大久手",menu:"미소니코미 우동",area:"지쿠사구 오쿠테",kr:"yamamotoya okute",q:"山本屋 名古屋市千種区大久手町5-9-2"},
+  {rank:"05",name:"야바톤 야바초 본점",jp:"矢場とん 矢場町本店",menu:"미소카츠",area:"나카구 오스",kr:"야바톤 야바쵸본점",q:"矢場とん 矢場町本店"},
+  {rank:"06",name:"아쓰타 호라이켄 본점",jp:"あつた蓬莱軒 本店",menu:"히츠마부시",area:"아쓰타구",kr:"아츠타 호라이켄 본점",q:"あつた蓬莱軒 本店"},
+  {rank:"07",name:"스미야키 우나후지",jp:"炭焼 うな富士",menu:"장어 덮밥",area:"쇼와구 시로가네(본점) · 메이에키점도 있음",kr:"스미야키 우나후지",q:"炭焼 うな富士 白金"},
+  {rank:"08",name:"사가미",jp:"サガミ",menu:"테바사키 · 미소니코미",area:"나고야 곳곳에 지점",kr:"사가미 (가까운 지점)",q:"サガミ 名古屋"},
+  {rank:"09",name:"이와마사",jp:"岩正",menu:"미소니코미 우동",area:"히가시구 쓰쓰이",kr:"iwasho tsutsui nagoya",q:"岩正 名古屋市東区筒井1-12-17"},
+  {rank:"10",name:"만친켄",jp:"萬珍軒",menu:"라멘",area:"나카무라구 다이코도리",kr:"만친켄 나고야",q:"萬珍軒 名古屋市中村区太閤通4-38"}
+ ]},
+ {date:"12.04", city:"오사카", title:"이번 주말엔 난바 먹방 산책", shops:[
+  {rank:"1",name:"551 호라이 본점",jp:"551蓬莱 本店",menu:"부타만 · 슈마이 · 아마즈 단고",area:"난바역 11번 출구 도보 1분",addr:"大阪市中央区難波3-6-3",hours:"10:00~21:30 / 화요일 휴무",kr:"551 호라이 본점",q:"551蓬莱 本店"},
+  {rank:"2",name:"메이지켄",jp:"明治軒",menu:"오므라이스 + 쿠시카츠",area:"신사이바시역 도보 약 5분",addr:"大阪市中央区心斎橋筋1-5-32",hours:"점심 11:00~15:00 · 저녁은 요일마다 달라요 / 수요일 휴무",kr:"메이지켄 신사이바시",q:"明治軒 心斎橋"},
+  {rank:"3",name:"카레야 마드라스",jp:"カレーや マドラス",menu:"카레 (처음엔 작은 사이즈)",area:"에비스초역 1-A 출구 도보 약 5분",addr:"大阪市浪速区日本橋4-3-12",hours:"11:00~19:00 (요일에 따라 20:00까지)",kr:"마도라스카레 닛폰바시",q:"カレーやマドラス 日本橋"}
+ ]},
+ {date:"12.02", city:"삿포로", title:"삿포로 이토 쇼쿠도", shops:[
+  {rank:"★",name:"이토 쇼쿠도",jp:"いとう食堂",menu:"쇼유 라멘 · 카츠동 · 카츠카레",area:"미나미구 이시야마 · 주차장 있음(앞 4대 · 뒤 3대)",addr:"札幌市南区石山2条9丁目1-1",hours:"11:00~15:00 · 17:00~20:00 / 금요일 휴무",kr:"itou shokudo sapporo",q:"いとう食堂 札幌市南区石山2条9丁目1-1"}
+ ]},
+ {date:"12.01", city:"후쿠오카", title:"후쿠오카 현지인 맛집 TOP5", shops:[
+  {rank:"1",name:"마키노 우동 하카타 버스터미널점",jp:"牧のうどん 博多バスターミナル店",menu:"우동",area:"하카타 버스터미널 지하 1층 · 하카타역 도보 2분",kr:"마키노우동 하카타버스터미널점",q:"牧のうどん 博多バスターミナル店"},
+  {rank:"2",name:"간소 나가하마야",jp:"元祖長浜屋",menu:"나가하마 라멘",area:"아카사카역 도보 10분",addr:"福岡市中央区長浜2-5-25",hours:"06:00~다음 날 01:45",kr:"간소 나가하마야",q:"元祖長浜屋 福岡市中央区長浜2-5-25"},
+  {rank:"3",name:"하카타야 가와바타점",jp:"博多屋 川端店",menu:"라멘",area:"나카스카와바타역 5번 출구 도보 3분",addr:"福岡市博多区上川端町9-151",hours:"24시간",kr:"하카타야 카와바타점",q:"博多屋 川端店"},
+  {rank:"4",name:"후쿠짱 라멘 다구마 본점",jp:"ふくちゃんラーメン 田隈本店",menu:"라멘",area:"사와라구 다구마 · 가모역 도보 6분",addr:"福岡市早良区田隈2-24-2",hours:"화요일 휴무",kr:"후쿠짱 라멘 다구마",q:"ふくちゃんラーメン 田隈本店"},
+  {rank:"5",name:"스케상 우동 하카타 지요점",jp:"資さんうどん 博多千代店",menu:"우동",area:"기온역 도보 6분",addr:"福岡市博多区千代2-1-24",hours:"24시간",kr:"스케상우동 하카타치요점",q:"資さんうどん 博多千代店"}
+ ]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cities=["전체",...[...new Set(POSTS.flatMap(p=>p.city.split('·')))]];
+let city="전체";
+const chips=$('#chips');
+cities.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c===city);b.onclick=()=>{city=c;[...chips.children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===c));render()};chips.appendChild(b)});
+function mapUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const html=POSTS.map(p=>{
+    if(city!=="전체"&&!p.city.split('·').includes(city))return '';
+    const shops=p.shops.filter(s=>!q||[s.name,s.jp,s.menu,s.area,p.city,p.title].join(' ').toLowerCase().includes(q));
+    if(!shops.length)return '';
+    return `<section class="post"><div class="post-head"><span class="post-date">${p.date}</span><h2 class="post-title">${esc(p.title)}</h2></div>`+
+    shops.map(s=>`<article class="shop"><div class="shop-top"><span class="rank">${esc(s.rank)}</span><div><div class="shop-name">${esc(s.name)}</div><div class="shop-jp">${esc(s.jp)}</div></div></div>
+    <div class="meta"><div><b>🍜</b><span>${esc(s.menu)}</span></div><div><b>🚉</b><span>${esc(s.area)}</span></div>${s.hours?`<div><b>🕒</b><span>${esc(s.hours)}</span></div>`:`<div><b>🕒</b><span>영업시간은 가기 전 확인</span></div>`}<div><b>🔎</b><span>직접 검색할 땐 「${esc(s.kr)}」</span></div></div>
+    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div></article>`).join('')+`</section>`;
+  }).join('');
+  $('#list').innerHTML=html||'<p class="empty">찾는 가게가 없어요</p>';
+}
+$('#q').addEventListener('input',render);
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.dataset.t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
+  const el=$('#toast');el.textContent=ok?'복사했어요 · 구글맵에 붙여 넣으세요':t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)});
+render();
+</script>
+</body>
+</html>
