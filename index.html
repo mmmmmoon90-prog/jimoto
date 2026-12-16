@@ -57,6 +57,7 @@ main{padding:16px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-ar
 .extra .xsub{font-size:13px;line-height:1.5;color:rgba(245,239,227,.72);margin-top:0}
 .extra .xsub+.links{margin-top:7px}
 .extra:has(.xsub){padding-top:10px}
+.tourbtn{display:flex;align-items:center;justify-content:center;height:44px;margin-top:8px;border-radius:11px;background:var(--navy);color:var(--cream);text-decoration:none;font-weight:700;font-size:15px}
 .disclose{font-size:12px;color:var(--sub);margin-top:14px}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 footer{padding:0 max(18px,env(safe-area-inset-right)) 36px max(18px,env(safe-area-inset-left));font-size:12.5px;color:var(--sub)}
@@ -79,7 +80,8 @@ footer{padding:0 max(18px,env(safe-area-inset-right)) 36px max(18px,env(safe-are
 <script>
 // q: 구글맵에 넘길 검색어(일본어 이름+주소). kr: 한국어로 직접 검색할 때 쓰는 이름(2026-12-03 구글맵에서 확인)
 const POSTS = [
- {date:"12.19",city:"고베",title:"릴스 · 고베 현지인 9명이 추천한 가츠동집",shops:[{rank:"1",name:"요시베이 산노미야 본점",jp:"かつ丼吉兵衛 三宮本店",menu:"가츠동 · 가츠동 더블",area:"산노미야 (센터플라자 서관 지하 1층)",addr:"神戸市中央区三宮町2-11-1 センタープラザ西館 B1F",hours:"10:30~19:30 (L.O. 19:00) · 부정기 휴무 (구루나비 기준)",kr:"요시베이 산노미야 본점",q:"かつ丼吉兵衛 三宮本店 神戸市中央区三宮町2-11-1"}]},
+ {date:"12.16",city:"삿포로",title:"릴스 · 오타루 투어 자유시간에 들르는 어묵집",shops:[{rank:"1",name:"가마에이 공장직매점",jp:"かま栄 工場直売店",menu:"빵롤(パンロール) · 빵돔(パンドーム)",area:"오타루 사카이마치 거리 · JR 오타루역 도보 약 15분",addr:"小樽市堺町3-7",hours:"9:00~18:00 · 1월 1일 휴무 (구글맵 기준)",kr:"가마에이 공장직매점",q:"かま栄 工場直売店 小樽市堺町3-7",tour:{url:"https://myrealt.rip/1G2Zraf",label:"🚌 삿포로 출발 오타루 일일 버스투어 보기"}}]},
+  {date:"12.19",city:"고베",title:"릴스 · 고베 현지인 9명이 추천한 가츠동집",shops:[{rank:"1",name:"요시베이 산노미야 본점",jp:"かつ丼吉兵衛 三宮本店",menu:"가츠동 · 가츠동 더블",area:"산노미야 (센터플라자 서관 지하 1층)",addr:"神戸市中央区三宮町2-11-1 センタープラザ西館 B1F",hours:"10:30~19:30 (L.O. 19:00) · 부정기 휴무 (구루나비 기준)",kr:"요시베이 산노미야 본점",q:"かつ丼吉兵衛 三宮本店 神戸市中央区三宮町2-11-1"}]},
  {date:"12.18",city:"센다이",title:"릴스 · 센다이 현지인 9명이 추천한 규탄집",shops:[{rank:"1",name:"탄야 젠지로 에키마에 본점",jp:"たんや善治郎 仙台駅前本店",menu:"규탄 정식 (소 혀 소금구이 · 보리밥 · 테일 수프)",area:"센다이역 서쪽 출구 (AK빌딩 3층)",addr:"仙台市青葉区中央1-8-38 AKビル3F",hours:"11:00~23:00 (L.O. 22:30) · 1월 1일 휴무",kr:"탄야 젠지로 에키마에 본점",q:"たんや善治郎 仙台駅前本店 仙台市青葉区中央1-8-38"}]},
  {date:"12.17",city:"도쿄 아사쿠사",title:"릴스 · 아사쿠사 현지인 추천 1등 양식집",shops:[{rank:"1",name:"요시카미",jp:"ヨシカミ",menu:"오므라이스 · 비프스튜",area:"아사쿠사",addr:"東京都台東区浅草1-41-4",hours:"11:30~21:30 (L.O. 21:00) · 목요일 휴무",kr:"요시카미 아사쿠사",q:"ヨシカミ 東京都台東区浅草1-41-4"}]},
  {date:"12.16",city:"가나자와",title:"릴스 · 가나자와 현지인 추천 1등 초밥집",shops:[{rank:"1",name:"스시쿠이네 가나자와역 앞점",jp:"すし食いねぇ！ 金沢駅前店",menu:"회전초밥 · 아라지루",area:"가나자와역 서쪽 (크로스게이트 가나자와 2층)",addr:"金沢市広岡1-5-3 クロスゲート金沢2F",hours:"11:00~21:30 (L.O. 21:00)",kr:"sushi kuine kanazawa ekimae",q:"すし食いねぇ 金沢駅前店 金沢市広岡1-5-3"}]},
@@ -166,10 +168,10 @@ function render(){
     return `<section class="post"><div class="post-head"><span class="post-date">${p.date}</span><h2 class="post-title">${esc(p.title)}</h2></div>`+
     shops.map(s=>`<article class="shop"><div class="shop-top"><span class="rank">${esc(s.rank)}</span><div><div class="shop-name">${esc(s.name)}</div><div class="shop-jp">${esc(s.jp)}</div></div></div>
     <div class="meta"><div><b>🍜</b><span>${esc(s.menu)}</span></div><div><b>🚉</b><span>${esc(s.area)}</span></div>${s.hours?`<div><b>🕒</b><span>${esc(s.hours)}</span></div>`:`<div><b>🕒</b><span>영업시간은 가기 전 확인</span></div>`}<div><b>🔎</b><span>직접 검색할 땐 「${esc(s.kr)}」</span></div></div>
-    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div></article>`).join('')+p.city.split('·').filter(c=>!seen.has(c)&&seen.add(c)).map(extraBlock).join('')+`</section>`;
+    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div>${s.tour?`<a class="tourbtn" href="${s.tour.url}" target="_blank" rel="noopener sponsored">${esc(s.tour.label)}</a>`:''}</article>`).join('')+p.city.split('·').filter(c=>!seen.has(c)&&seen.add(c)).map(extraBlock).join('')+`</section>`;
   }).join('');
   $('#list').innerHTML=html||'<p class="empty">찾는 가게가 없어요</p>';
-  if(AFF_ON)$('#list').insertAdjacentHTML('beforeend','<p class="disclose">숙소·투어·eSIM 버튼은 마이리얼트립 제휴 링크예요. 이 링크로 예약하면 지모토가 수수료를 받을 수 있지만, 가격은 똑같아요.</p>');
+  if(AFF_ON)$('#list').insertAdjacentHTML('beforeend','<p class="disclose">숙소·투어·eSIM 버튼과 투어 보기 버튼은 마이리얼트립 제휴 링크예요. 이 링크로 예약하면 지모토가 수수료를 받을 수 있지만, 가격은 똑같아요.</p>');
 }
 $('#q').addEventListener('input',render);
 document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.dataset.t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
