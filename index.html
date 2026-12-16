@@ -45,7 +45,7 @@ main{padding:16px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-ar
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:700;font-size:15px;padding:11px 10px;border-radius:11px;background:var(--yellow);color:var(--navy)}
 .btn:active{transform:scale(.98)}
 .copy{flex:none;font:inherit;font-size:14px;font-weight:600;padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer}
-.extra{margin-top:10px;background:var(--navy);color:var(--cream);border-radius:16px;padding:10px 14px 14px}
+.extra{margin-top:22px;background:var(--navy);color:var(--cream);border-radius:16px;padding:10px 14px 14px}
 .extra h3{font-size:14px;font-weight:800;color:var(--yellow);letter-spacing:-0.01em}
 .extra .guide{display:block;margin-top:7px;background:var(--cream);color:var(--navy);border-radius:12px;padding:7px 14px 12px;text-decoration:none}
 .extra .guide b{display:block;font-size:16px;font-weight:800}
@@ -168,10 +168,11 @@ function render(){
     return `<section class="post"><div class="post-head"><span class="post-date">${p.date}</span><h2 class="post-title">${esc(p.title)}</h2></div>`+
     shops.map(s=>`<article class="shop"><div class="shop-top"><span class="rank">${esc(s.rank)}</span><div><div class="shop-name">${esc(s.name)}</div><div class="shop-jp">${esc(s.jp)}</div></div></div>
     <div class="meta"><div><b>🍜</b><span>${esc(s.menu)}</span></div><div><b>🚉</b><span>${esc(s.area)}</span></div>${s.hours?`<div><b>🕒</b><span>${esc(s.hours)}</span></div>`:`<div><b>🕒</b><span>영업시간은 가기 전 확인</span></div>`}<div><b>🔎</b><span>직접 검색할 땐 「${esc(s.kr)}」</span></div></div>
-    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div>${s.tour?`<a class="tourbtn" href="${s.tour.url}" target="_blank" rel="noopener sponsored">${esc(s.tour.label)}</a>`:''}</article>`).join('')+p.city.split('·').filter(c=>!seen.has(c)&&seen.add(c)).map(extraBlock).join('')+`</section>`;
+    <div class="actions"><a class="btn" href="${mapUrl(s.q)}" target="_blank" rel="noopener">📍 구글맵 열기</a><button class="copy" data-t="${esc(s.addr||s.jp)}">${s.addr?'주소 복사':'이름 복사'}</button></div>${s.tour?`<a class="tourbtn" href="${s.tour.url}" target="_blank" rel="noopener sponsored">${esc(s.tour.label)}</a>`:''}</article>`).join('')+`</section>`;
   }).join('');
-  $('#list').innerHTML=html||'<p class="empty">찾는 가게가 없어요</p>';
-  if(AFF_ON)$('#list').insertAdjacentHTML('beforeend','<p class="disclose">숙소·투어·eSIM 버튼과 투어 보기 버튼은 마이리얼트립 제휴 링크예요. 이 링크로 예약하면 지모토가 수수료를 받을 수 있지만, 가격은 똑같아요.</p>');
+  const top=(city!=="전체")?extraBlock(city):'';
+  $('#list').innerHTML=html?top+html:'<p class="empty">찾는 가게가 없어요</p>';
+  if(AFF_ON&&$('#list').querySelector('[rel~=sponsored]'))$('#list').insertAdjacentHTML('beforeend','<p class="disclose">숙소·투어·eSIM 버튼과 투어 보기 버튼은 마이리얼트립 제휴 링크예요. 이 링크로 예약하면 지모토가 수수료를 받을 수 있지만, 가격은 똑같아요.</p>');
 }
 $('#q').addEventListener('input',render);
 document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.dataset.t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
